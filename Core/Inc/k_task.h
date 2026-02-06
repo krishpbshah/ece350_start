@@ -1,10 +1,5 @@
 /*
- * k_task.h
- *
- *  Created on: Jan 5, 2024
- *      Author: nexususer
- *
- *      NOTE: any C functions you write must go into a corresponding c file that you create in the Core->Src folder
+ * k_task.h - Task management API
  */
 
 #ifndef INC_K_TASK_H_
@@ -12,23 +7,21 @@
 
 #include "common.h"
 
-/* Task Control Block (TCB) - MUST match lab manual order exactly! */
+/* Task Control Block (TCB) */
 typedef struct
 {
     void (*ptask)(void *); /* Entry address */
-    uint32_t stack_high;   /* Starting address of stack (high address) - U32 per manual */
+    uint32_t stack_high;   /* Starting address of stack (high address) */
     task_t tid;            /* Task ID */
-    uint8_t state;         /* Task's state */
-    uint16_t stack_size;   /* Stack size (U16 per manual) */
-    /* Your own fields below */
-    uint32_t *sp; /* Saved stack pointer for context switch */
+    uint8_t state;         /* Task state */
+    uint16_t stack_size;   /* Stack size in bytes */
+    uint32_t *sp;          /* Saved stack pointer */
 } TCB;
 
-/* Internal (used by PendSV_Handler) */
+/* Internal functions */
 TCB *get_current_tcb(void);
-void scheduler(void);
 
-/* Kernel API (Deliverable 1) */
+/* Kernel API */
 void osKernelInit(void);
 int osKernelStart(void);
 int osCreateTask(TCB *task);

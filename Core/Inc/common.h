@@ -1,12 +1,5 @@
 /*
- * common.h
- *
- *  Created on: Jan 5, 2024
- *      Author: nexususer
- *
- *      NOTE: If you feel that there are common
- *      C functions corresponding to this
- *      header, then any C functions you write must go into a corresponding c file that you create in the Core->Src folder
+ * common.h - Common definitions
  */
 
 #ifndef INC_COMMON_H_
@@ -14,24 +7,24 @@
 
 #include <stdint.h>
 
-/* Macros for Task IDs */
-#define TID_NULL 0 /* Predefined Task ID for the NULL task */
+/* Task IDs */
+#define TID_NULL 0
 
 /* System Configuration */
-#define MAX_TASKS 16           /* Maximum number of tasks in the system */
-#define STACK_SIZE 0x200       /* Minimum size of each task's stack (512 bytes) */
-#define MAIN_STACK_SIZE 0x4000 /* Main stack size for prelab stack pool (16KB) */
+#define MAX_TASKS 16
+#define STACK_SIZE 0x200
+#define MAIN_STACK_SIZE 0x4000
 
 /* Task States */
-#define DORMANT 0 /* State of terminated task */
-#define READY 1   /* State of task that can be scheduled but is not running */
-#define RUNNING 2 /* State of running task */
+#define DORMANT 0
+#define READY 1
+#define RUNNING 2
 
 /* Return Codes */
-#define RTX_OK 0   /* Operation successful */
-#define RTX_ERR -1 /* Operation failed */
+#define RTX_OK 0
+#define RTX_ERR -1
 
 /* Type Definitions */
-typedef int32_t task_t; /* Task ID type */
+typedef int32_t task_t;
 
 #endif /* INC_COMMON_H_ */
