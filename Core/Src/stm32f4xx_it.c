@@ -1,87 +1,228 @@
-/* stm32f4xx_it.c */
+/* USER CODE BEGIN Header */
+/**
+ ******************************************************************************
+ * @file    stm32f4xx_it.c
+ * @brief   Interrupt Service Routines.
+ ******************************************************************************
+ * @attention
+ *
+ * Copyright (c) 2023 STMicroelectronics.
+ * All rights reserved.
+ *
+ * This software is licensed under terms that can be found in the LICENSE file
+ * in the root directory of this software component.
+ * If no LICENSE file comes with this software, it is provided AS-IS.
+ *
+ ******************************************************************************
+ */
+/* USER CODE END Header */
 
+/* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stm32f4xx_it.h"
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
 #include "k_task.h"
-#include <stdio.h>
+/* USER CODE END Includes */
 
-/* Helper Declarations */
+/* Private typedef -----------------------------------------------------------*/
+/* USER CODE BEGIN TD */
+
+/* USER CODE END TD */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
+
+/* USER CODE END PD */
+
+/* Private macro -------------------------------------------------------------*/
+/* USER CODE BEGIN PM */
+
+/* USER CODE END PM */
+
+/* Private variables ---------------------------------------------------------*/
+/* USER CODE BEGIN PV */
+
+/* USER CODE END PV */
+
+/* Private function prototypes -----------------------------------------------*/
+/* USER CODE BEGIN PFP */
 extern TCB *get_current_tcb(void);
 extern void osScheduler(void);
-extern void set_current_sp(uint32_t *sp);
+extern void set_current_sp(U32 *sp);
+/* USER CODE END PFP */
 
-/* Get sp from current TCB (avoids hardcoded offset) */
-uint32_t *get_current_sp(void)
+/* Private user code ---------------------------------------------------------*/
+/* USER CODE BEGIN 0 */
+
+/* Get saved SP from current TCB */
+U32 *get_current_sp(void)
 {
   TCB *tcb = get_current_tcb();
-  if (tcb == NULL || tcb->sp == NULL)
+  if (tcb == NULL || tcb->stack_pointer == NULL)
   {
-    printf("ERR: get_current_sp NULL\r\n");
     while (1)
       ;
   }
-  return tcb->sp;
+  return tcb->stack_pointer;
 }
 
-/* PendSV Handler
- * This is where the context switch happens.
- * 1. Save R4-R11 of old task to PSP.
- * 2. Call scheduler to pick new task.
- * 3. Restore R4-R11 of new task from PSP.
+/* USER CODE END 0 */
+
+/* External variables --------------------------------------------------------*/
+
+/* USER CODE BEGIN EV */
+
+/* USER CODE END EV */
+
+/******************************************************************************/
+/*           Cortex-M4 Processor Interruption and Exception Handlers          */
+/******************************************************************************/
+/**
+ * @brief This function handles Non maskable interrupt.
+ */
+void NMI_Handler(void)
+{
+  /* USER CODE BEGIN NonMaskableInt_IRQn 0 */
+
+  /* USER CODE END NonMaskableInt_IRQn 0 */
+  /* USER CODE BEGIN NonMaskableInt_IRQn 1 */
+  while (1)
+  {
+  }
+  /* USER CODE END NonMaskableInt_IRQn 1 */
+}
+
+/**
+ * @brief This function handles Hard fault interrupt.
+ */
+void HardFault_Handler(void)
+{
+  /* USER CODE BEGIN HardFault_IRQn 0 */
+
+  /* USER CODE END HardFault_IRQn 0 */
+  while (1)
+  {
+    /* USER CODE BEGIN W1_HardFault_IRQn 0 */
+    /* USER CODE END W1_HardFault_IRQn 0 */
+  }
+}
+
+/**
+ * @brief This function handles Memory management fault.
+ */
+void MemManage_Handler(void)
+{
+  /* USER CODE BEGIN MemoryManagement_IRQn 0 */
+
+  /* USER CODE END MemoryManagement_IRQn 0 */
+  while (1)
+  {
+    /* USER CODE BEGIN W1_MemoryManagement_IRQn 0 */
+    /* USER CODE END W1_MemoryManagement_IRQn 0 */
+  }
+}
+
+/**
+ * @brief This function handles Pre-fetch fault, memory access fault.
+ */
+void BusFault_Handler(void)
+{
+  /* USER CODE BEGIN BusFault_IRQn 0 */
+
+  /* USER CODE END BusFault_IRQn 0 */
+  while (1)
+  {
+    /* USER CODE BEGIN W1_BusFault_IRQn 0 */
+    /* USER CODE END W1_BusFault_IRQn 0 */
+  }
+}
+
+/**
+ * @brief This function handles Undefined instruction or illegal state.
+ */
+void UsageFault_Handler(void)
+{
+  /* USER CODE BEGIN UsageFault_IRQn 0 */
+
+  /* USER CODE END UsageFault_IRQn 0 */
+  while (1)
+  {
+    /* USER CODE BEGIN W1_UsageFault_IRQn 0 */
+    /* USER CODE END W1_UsageFault_IRQn 0 */
+  }
+}
+
+/**
+ * @brief This function handles System service call via SWI instruction.
+ * NOTE: SVC_Handler is implemented in svc_handler.s (assembly)
+ */
+/*
+void SVC_Handler(void)
+{
+}
+*/
+
+/**
+ * @brief This function handles Debug monitor.
+ */
+void DebugMon_Handler(void)
+{
+  /* USER CODE BEGIN DebugMonitor_IRQn 0 */
+
+  /* USER CODE END DebugMonitor_IRQn 0 */
+  /* USER CODE BEGIN DebugMonitor_IRQn 1 */
+
+  /* USER CODE END DebugMonitor_IRQn 1 */
+}
+
+/**
+ * @brief This function handles Pendable request for system service.
  */
 __attribute__((naked)) void PendSV_Handler(void)
 {
+  /* USER CODE BEGIN PendSV_IRQn 0 */
   __asm volatile(
-      /* --- SAVE CONTEXT --- */
       "MRS R0, PSP\n"
-      "STMDB R0!, {R4-R11}\n" // Save R4-R11 onto PSP stack
+      "STMDB R0!, {R4-R11}\n"
 
-      "PUSH {R0, LR}\n"     // Save R0 (new SP) and LR before C calls
-      "BL set_current_sp\n" // Save SP to current TCB
-      "BL osScheduler\n"    // Pick next task
-      "BL get_current_sp\n" // Get next task's sp directly (returns in R0)
-      "POP {R1, LR}\n"      // Restore LR (R1 is dummy)
+      "PUSH {R0, LR}\n"
+      "BL set_current_sp\n"
+      "BL osScheduler\n"
+      "BL get_current_sp\n"
+      "POP {R1, LR}\n"
 
-      /* --- RESTORE CONTEXT --- */
-      "LDMIA R0!, {R4-R11}\n" // Restore R4-R11 from new stack
-      "MSR PSP, R0\n"         // Update PSP to exception frame
+      "LDMIA R0!, {R4-R11}\n"
+      "MSR PSP, R0\n"
 
-      "BX LR\n" // Exception return
-  );
+      "BX LR\n");
+  /* USER CODE END PendSV_IRQn 0 */
+  /* USER CODE BEGIN PendSV_IRQn 1 */
+
+  /* USER CODE END PendSV_IRQn 1 */
 }
 
-// ... Keep your SysTick_Handler and others below ...
+/**
+ * @brief This function handles System tick timer.
+ */
 void SysTick_Handler(void)
 {
+  /* USER CODE BEGIN SysTick_IRQn 0 */
+
+  /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();
+  /* USER CODE BEGIN SysTick_IRQn 1 */
+
+  /* USER CODE END SysTick_IRQn 1 */
 }
 
-void NMI_Handler(void) {}
-void HardFault_Handler(void)
-{
-  volatile uint32_t cfsr = *(volatile uint32_t *)0xE000ED28;
-  volatile uint32_t bfar = *(volatile uint32_t *)0xE000ED38;
-  printf("HardFault CFSR=0x%lx BFAR=0x%lx\r\n", (unsigned long)cfsr, (unsigned long)bfar);
-  while (1)
-    ;
-}
-void MemManage_Handler(void)
-{
-  while (1)
-  {
-  }
-}
-void BusFault_Handler(void)
-{
-  while (1)
-  {
-  }
-}
-void UsageFault_Handler(void)
-{
-  while (1)
-  {
-  }
-}
-/* SVC_Handler is in svc_handler.s - DO NOT define here */
-void DebugMon_Handler(void) {}
+/******************************************************************************/
+/* STM32F4xx Peripheral Interrupt Handlers                                    */
+/* Add here the Interrupt Handlers for the used peripherals.                  */
+/* For the available peripheral interrupt handler names,                      */
+/* please refer to the startup file (startup_stm32f4xx.s).                    */
+/******************************************************************************/
+
+/* USER CODE BEGIN 1 */
+
+/* USER CODE END 1 */

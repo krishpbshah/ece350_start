@@ -1,10 +1,5 @@
 /*
- * k_task.h
- *
- *  Created on: Jan 5, 2024
- *      Author: nexususer
- *
- *      NOTE: any C functions you write must go into a corresponding c file that you create in the Core->Src folder
+ * k_task.h - Task management types and data structures
  */
 
 #ifndef INC_K_TASK_H_
@@ -12,23 +7,50 @@
 
 #include "common.h"
 
-/* Task Control Block (TCB) - MUST match lab manual order exactly! */
+/* Task Control Block (TCB) */
 typedef struct
 {
     void (*ptask)(void *); /* Entry address */
-    uint32_t stack_high;   /* Starting address of stack (high address) - U32 per manual */
+    U32 stack_high;        /* Starting address of stack (high address) */
     task_t tid;            /* Task ID */
-    uint8_t state;         /* Task's state */
-    uint16_t stack_size;   /* Stack size (U16 per manual) */
-    /* Your own fields below */
-    uint32_t *sp; /* Saved stack pointer for context switch */
+    U8 state;              /* Task state */
+    U16 stack_size;        /* Stack size in bytes */
+    U32 *stack_pointer;    /* Saved stack pointer */
+    void *args;            /* Task arguments */
+    U8 first_run;          /* Flag for first run */
 } TCB;
 
-/* Internal (used by PendSV_Handler) */
-TCB *get_current_tcb(void);
-void scheduler(void);
+/* ========== Global Data (provided by k_task.c) ========== */
 
-/* Kernel API (Deliverable 1) */
+extern TCB tcb_array[MAX_TASKS];
+extern TCB *current_task;
+extern volatile task_t current_tid;
+extern U8 kernel_initialized;
+extern U8 kernel_running;
+extern U8 task_count;
+
+/* ========== Helper Functions (provided by k_task.c) ========== */
+
+TCB *get_current_tcb(void);
+void osScheduler(void);
+void set_current_sp(U32 *sp);
+
+/* Stack frame initialization (called by test framework's k_osKernelInit) */
+void osInitializeTaskStackFrame(TCB *tcb, void (*task_func)(void *), void *args);
+
+/* ========== Functions provided by k_task.c (called by test framework) ========== */
+
+int k_osCreateTask(TCB *task);
+int k_osTaskInfo(task_t TID, TCB *task_copy);
+task_t k_osGetTID(void);
+void k_osTaskExit(void);
+
+/* ========== Kernel API (provided by test framework's kernel.c) ========== */
+
+void k_osKernelInit(void);
+int k_osKernelStart(void);
+void k_osYield(void);
+
 void osKernelInit(void);
 int osKernelStart(void);
 int osCreateTask(TCB *task);
@@ -36,8 +58,5 @@ void osYield(void);
 int osTaskInfo(task_t TID, TCB *task_copy);
 task_t osGetTID(void);
 int osTaskExit(void);
-
-/* Exported for assembly */
-extern volatile task_t current_tid;
 
 #endif /* INC_K_TASK_H_ */
