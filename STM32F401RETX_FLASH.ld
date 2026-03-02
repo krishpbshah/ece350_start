@@ -173,6 +173,8 @@ SECTIONS
     . = ALIGN(8);
   } >RAM
 
+  _img_end = .;
+
   /* Remove information from the compiler libraries */
   /DISCARD/ :
   {
